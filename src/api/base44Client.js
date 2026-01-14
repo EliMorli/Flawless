@@ -1,8 +1,5 @@
-import { createClient } from '@base44/sdk';
-// import { getAccessToken } from '@base44/sdk/utils/auth-utils';
+// Local storage client - replaces Base44 SDK
+import { localStorageClient } from './localStorage';
 
-// Create a client with authentication required
-export const base44 = createClient({
-  appId: "690268157e32285007e61fbe", 
-  requiresAuth: true // Ensure authentication is required for all operations
-});
+// Export the localStorage client as 'base44' for compatibility with existing code
+export const base44 = localStorageClient;
