@@ -60,39 +60,37 @@ export default function InvoicesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="clay-shadow bg-white/60 rounded-[28px] p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">Invoices</h1>
-            <p className="text-sm sm:text-base text-gray-600">Track billing and receivables</p>
-          </div>
-          <Button
-            onClick={() => setShowForm(true)}
-            className="clay-button rounded-[18px] border-0 bg-[#FFE8F0] hover:bg-[#EED8E0] text-gray-800 font-semibold px-6 h-12 w-full sm:w-auto flex-shrink-0"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            New Invoice
-          </Button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Invoices</h1>
+          <p className="text-sm text-gray-500 mt-1">Track billing and receivables</p>
         </div>
+        <Button
+          onClick={() => setShowForm(true)}
+          className="bg-green-600 hover:bg-green-700 text-white rounded-lg px-4 h-10"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          New Invoice
+        </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="clay-shadow bg-[#E5DEFF] rounded-[16px] sm:rounded-[20px] p-4 sm:p-6">
-          <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Total Invoices</p>
-          <p className="text-3xl sm:text-4xl font-bold text-gray-800">{invoices.length}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <p className="text-sm text-gray-500 mb-1">Total Invoices</p>
+          <p className="text-2xl font-bold text-gray-900">{invoices.length}</p>
         </div>
-        <div className="clay-shadow bg-[#D4E9F7] rounded-[16px] sm:rounded-[20px] p-4 sm:p-6">
-          <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Open AR</p>
-          <p className="text-3xl sm:text-4xl font-bold text-gray-800">${totalOpen.toLocaleString()}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <p className="text-sm text-gray-500 mb-1">Open AR</p>
+          <p className="text-2xl font-bold text-gray-900">${totalOpen.toLocaleString()}</p>
         </div>
-        <div className="clay-shadow bg-[#FFE8F0] rounded-[16px] sm:rounded-[20px] p-4 sm:p-6">
-          <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Overdue</p>
-          <p className="text-3xl sm:text-4xl font-bold text-[#E06B8F]">${totalOverdue.toLocaleString()}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <p className="text-sm text-gray-500 mb-1">Overdue</p>
+          <p className="text-2xl font-bold text-red-600">${totalOverdue.toLocaleString()}</p>
         </div>
-        <div className="clay-shadow bg-[#D4F4DD] rounded-[16px] sm:rounded-[20px] p-4 sm:p-6">
-          <p className="text-xs sm:text-sm font-medium text-gray-600 mb-1">Paid This Month</p>
-          <p className="text-3xl sm:text-4xl font-bold text-[#6BA583]">
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <p className="text-sm text-gray-500 mb-1">Paid This Month</p>
+          <p className="text-2xl font-bold text-green-600">
             ${invoicesWithStatus
               .filter(inv => inv.status === 'Paid' && inv.paid_date)
               .reduce((sum, inv) => sum + (inv.paid_amount || 0), 0)
@@ -103,18 +101,20 @@ export default function InvoicesPage() {
       </div>
 
       {/* Status Filters */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto pb-2">
         {['all', 'Open', 'Overdue', 'Paid'].map(status => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}
-            className={`clay-button rounded-[16px] px-4 py-2 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
-              filterStatus === status ? 'bg-[#E5DEFF]' : 'bg-white/60'
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg whitespace-nowrap transition-colors ${
+              filterStatus === status
+                ? 'bg-green-600 text-white'
+                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
             }`}
           >
             {status === 'all' ? 'All' : status} (
-              {status === 'all' 
-                ? invoices.length 
+              {status === 'all'
+                ? invoices.length
                 : invoicesWithStatus.filter(inv => inv.status === status).length
               }
             )
@@ -132,90 +132,82 @@ export default function InvoicesPage() {
 
       {/* Invoices List */}
       <div className="grid gap-4">
-        {filteredInvoices.map((invoice) => {
-          const statusColor = 
-            invoice.status === 'Paid' ? '#D4F4DD' :
-            invoice.status === 'Overdue' ? '#FFE8F0' :
-            '#FFF4D6';
-
-          return (
-            <Link
-              key={invoice.id}
-              to={`${createPageUrl('InvoiceDetail')}?id=${invoice.id}`}
-              className="clay-shadow rounded-[16px] sm:rounded-[20px] p-4 sm:p-6 transition-all duration-300 hover:scale-[1.01] block"
-              style={{ backgroundColor: statusColor }}
-            >
-              <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
-                <div className="flex-1 w-full">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="clay-shadow-sm bg-white/80 rounded-[12px] sm:rounded-[14px] p-2 sm:p-2.5 flex-shrink-0">
-                        <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
-                      </div>
-                      <div>
-                        <h3 className="text-base sm:text-lg font-bold text-gray-800 break-words">
-                          Invoice #{invoice.invoice_number}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-gray-600">
-                          {format(new Date(invoice.invoice_date), 'MMM d, yyyy')}
-                        </p>
-                      </div>
-                    </div>
-                    <span 
-                      className={`clay-shadow-sm rounded-[10px] sm:rounded-[12px] px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold flex items-center gap-2 self-start sm:self-auto whitespace-nowrap ${
-                        invoice.status === 'Paid' ? 'bg-[#6BA583] text-white' :
-                        invoice.status === 'Overdue' ? 'bg-[#E06B8F] text-white' :
-                        'bg-white/80 text-gray-700'
-                      }`}
-                    >
-                      {invoice.status === 'Paid' && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
-                      {invoice.status === 'Overdue' && <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
-                      {invoice.status}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3 sm:gap-4 clay-inset bg-white/30 rounded-[14px] sm:rounded-[16px] p-3 sm:p-4">
-                    <div>
-                      <p className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">Invoice Amount</p>
-                      <p className="text-base sm:text-xl font-bold text-gray-800">
-                        ${invoice.amount.toLocaleString()}
-                      </p>
+        {filteredInvoices.map((invoice) => (
+          <Link
+            key={invoice.id}
+            to={`${createPageUrl('InvoiceDetail')}?id=${invoice.id}`}
+            className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6 hover:shadow-md transition-shadow block"
+          >
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+              <div className="flex-1 w-full">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center">
+                      <FileText className="w-5 h-5 text-gray-600" />
                     </div>
                     <div>
-                      <p className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">Paid</p>
-                      <p className="text-base sm:text-xl font-bold text-[#6BA583]">
-                        ${(invoice.paid_amount || 0).toLocaleString()}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] sm:text-xs font-medium text-gray-600 mb-1">Remaining</p>
-                      <p className={`text-base sm:text-xl font-bold ${invoice.remaining > 0 ? 'text-[#E06B8F]' : 'text-[#6BA583]'}`}>
-                        ${invoice.remaining.toLocaleString()}
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        Invoice #{invoice.invoice_number}
+                      </h3>
+                      <p className="text-sm text-gray-500">
+                        {format(new Date(invoice.invoice_date), 'MMM d, yyyy')}
                       </p>
                     </div>
                   </div>
+                  <span
+                    className={`px-2 py-1 text-xs font-medium rounded-md flex items-center gap-1 ${
+                      invoice.status === 'Paid' ? 'bg-green-100 text-green-700' :
+                      invoice.status === 'Overdue' ? 'bg-red-100 text-red-700' :
+                      'bg-yellow-100 text-yellow-700'
+                    }`}
+                  >
+                    {invoice.status === 'Paid' && <CheckCircle className="w-3 h-3" />}
+                    {invoice.status === 'Overdue' && <AlertCircle className="w-3 h-3" />}
+                    {invoice.status}
+                  </span>
                 </div>
 
-                <div className="text-left sm:text-right w-full sm:w-auto sm:ml-6">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600 flex-shrink-0" />
-                    <div>
-                      <p className="text-[10px] sm:text-xs font-medium text-gray-600">Due Date</p>
-                      <p className="text-xs sm:text-sm font-semibold text-gray-800">
-                        {format(new Date(invoice.due_date), 'MMM d, yyyy')}
-                      </p>
-                    </div>
-                  </div>
-                  {invoice.status === 'Overdue' && (
-                    <p className="text-[10px] sm:text-xs text-[#E06B8F] font-semibold clay-shadow-sm bg-white/80 rounded-[8px] sm:rounded-[10px] px-2 py-1 mt-2 inline-block">
-                      {differenceInDays(new Date(), new Date(invoice.due_date))} days overdue
+                <div className="grid grid-cols-3 gap-4 bg-gray-50 rounded-lg p-4">
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Invoice Amount</p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      ${invoice.amount.toLocaleString()}
                     </p>
-                  )}
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Paid</p>
+                    <p className="text-lg font-semibold text-green-600">
+                      ${(invoice.paid_amount || 0).toLocaleString()}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 mb-1">Remaining</p>
+                    <p className={`text-lg font-semibold ${invoice.remaining > 0 ? 'text-red-600' : 'text-green-600'}`}>
+                      ${invoice.remaining.toLocaleString()}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </Link>
-          );
-        })}
+
+              <div className="text-left sm:text-right w-full sm:w-auto">
+                <div className="flex items-center gap-2 mb-2">
+                  <Calendar className="w-4 h-4 text-gray-400" />
+                  <div>
+                    <p className="text-xs text-gray-500">Due Date</p>
+                    <p className="text-sm font-medium text-gray-900">
+                      {format(new Date(invoice.due_date), 'MMM d, yyyy')}
+                    </p>
+                  </div>
+                </div>
+                {invoice.status === 'Overdue' && (
+                  <p className="text-xs text-red-600 font-medium">
+                    {differenceInDays(new Date(), new Date(invoice.due_date))} days overdue
+                  </p>
+                )}
+              </div>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   );

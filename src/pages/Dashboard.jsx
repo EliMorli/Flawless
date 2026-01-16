@@ -1,15 +1,13 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { 
-  Briefcase, 
-  DollarSign, 
-  TrendingUp, 
+import {
+  Briefcase,
+  DollarSign,
+  TrendingUp,
   AlertCircle,
   Calendar,
-  Users,
-  Plus,
-  CheckCircle
+  Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import KPICard from "../components/dashboard/KPICard";
@@ -67,7 +65,7 @@ export default function Dashboard() {
   });
 
   // Calculate KPIs
-  const activeProjectsCount = projects.filter(p => 
+  const activeProjectsCount = projects.filter(p =>
     ['Estimate', 'In Progress', 'Inspection', 'Invoiced', 'Paid'].includes(p.stage)
   ).length;
 
@@ -102,14 +100,14 @@ export default function Dashboard() {
 
   // Generate action items
   const actionItems = [];
-  
+
   // User-created tasks that are open and due soon
   const openTasks = tasks.filter(task => task.status !== 'Completed');
   openTasks.forEach(task => {
     if (task.due_date) {
       const dueDate = new Date(task.due_date);
       const daysUntilDue = differenceInDays(dueDate, today);
-      
+
       if (daysUntilDue <= 3 && daysUntilDue >= 0) {
         actionItems.push({
           title: task.title,
@@ -131,13 +129,13 @@ export default function Dashboard() {
       });
     }
   });
-  
+
   // Overdue invoices
   invoices.forEach(inv => {
     const remaining = (inv.amount || 0) - (inv.paid_amount || 0);
     const dueDate = new Date(inv.due_date);
     const daysPastDue = differenceInDays(today, dueDate);
-    
+
     if (remaining > 0 && daysPastDue > 0) {
       actionItems.push({
         title: `Invoice ${inv.invoice_number} Overdue`,
@@ -203,24 +201,22 @@ export default function Dashboard() {
   const isLoading = loadingProjects || loadingInvoices || loadingExpenses || loadingLeads || loadingTasks;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="clay-shadow bg-white/60 rounded-[28px] p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">Owner Dashboard</h1>
-            <p className="text-sm sm:text-base text-gray-600">
-              {format(today, 'EEEE, MMMM d, yyyy')}
-            </p>
-          </div>
-          <Button
-            onClick={() => setShowTaskForm(true)}
-            className="clay-button rounded-[18px] border-0 bg-[#E5DEFF] hover:bg-[#D4CCEE] text-gray-800 font-semibold px-6 h-12 w-full sm:w-auto flex-shrink-0"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Add Task
-          </Button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            {format(today, 'EEEE, MMMM d, yyyy')}
+          </p>
         </div>
+        <Button
+          onClick={() => setShowTaskForm(true)}
+          className="bg-green-600 hover:bg-green-700 text-white rounded-lg px-4 h-10"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Add Task
+        </Button>
       </div>
 
       {/* Task Form */}
@@ -232,26 +228,23 @@ export default function Dashboard() {
       )}
 
       {/* KPI Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <KPICard
           title="Active Projects"
           value={isLoading ? "..." : activeProjectsCount}
           icon={Briefcase}
-          color="#E5DEFF"
           subtitle="Currently in progress"
         />
         <KPICard
           title="AR Open"
           value={isLoading ? "..." : `$${totalAROpen.toLocaleString()}`}
           icon={DollarSign}
-          color="#FFE8F0"
           subtitle="Outstanding invoices"
         />
         <KPICard
           title="Profit MTD"
           value={isLoading ? "..." : `$${profitMTD.toLocaleString()}`}
           icon={TrendingUp}
-          color="#D4F4DD"
           trend={12}
           subtitle="Month to date"
         />
@@ -259,21 +252,18 @@ export default function Dashboard() {
           title="Money In (7d)"
           value={isLoading ? "..." : `$${moneyInNext7.toLocaleString()}`}
           icon={Calendar}
-          color="#D4E9F7"
           subtitle="Expected next week"
         />
         <KPICard
           title="Money Out (7d)"
           value={isLoading ? "..." : `$${moneyOutNext7.toLocaleString()}`}
           icon={AlertCircle}
-          color="#FFF4D6"
           subtitle="Due next week"
         />
         <KPICard
           title="Net Forecast"
           value={isLoading ? "..." : `$${(moneyInNext7 - moneyOutNext7).toLocaleString()}`}
           icon={TrendingUp}
-          color="#D4F4DD"
           subtitle="7-day net cash"
         />
       </div>
@@ -281,38 +271,37 @@ export default function Dashboard() {
       {/* Action Feed and Recent Projects */}
       <div className="grid lg:grid-cols-2 gap-6">
         <ActionFeed actions={actionItems} onCompleteTask={handleCompleteTask} />
-        
+
         {/* Recent Projects */}
-        <div className="clay-shadow bg-white/60 rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-6">Recent Projects</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Projects</h2>
           <div className="space-y-3">
-            {projects.slice(0, 5).map((project, index) => (
-              <div 
+            {projects.slice(0, 5).map((project) => (
+              <div
                 key={project.id}
-                className="clay-button rounded-[18px] p-4"
-                style={{ 
-                  backgroundColor: 
-                    project.status_color === 'Green' ? '#D4F4DD' :
-                    project.status_color === 'Yellow' ? '#FFF4D6' :
-                    project.status_color === 'Red' ? '#FFE8F0' : '#E5DEFF'
-                }}
+                className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`w-2 h-2 rounded-full ${
+                    project.status_color === 'Green' ? 'bg-green-500' :
+                    project.status_color === 'Yellow' ? 'bg-yellow-500' :
+                    project.status_color === 'Red' ? 'bg-red-500' : 'bg-gray-400'
+                  }`} />
                   <div>
-                    <p className="font-semibold text-gray-800 text-sm">{project.project_name}</p>
-                    <p className="text-xs text-gray-600 mt-0.5">{project.stage}</p>
+                    <p className="font-medium text-gray-900 text-sm">{project.project_name}</p>
+                    <p className="text-xs text-gray-500">{project.stage}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-gray-800 text-sm">
-                      ${(project.contract_total || 0).toLocaleString()}
-                    </p>
-                    <p className="text-xs text-gray-600 mt-0.5">
-                      {project.total_collected > 0 
-                        ? `${((project.total_collected / project.contract_total) * 100).toFixed(0)}% collected`
-                        : 'Not invoiced'
-                      }
-                    </p>
-                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-medium text-gray-900 text-sm">
+                    ${(project.contract_total || 0).toLocaleString()}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {project.total_collected > 0
+                      ? `${((project.total_collected / project.contract_total) * 100).toFixed(0)}% collected`
+                      : 'Not invoiced'
+                    }
+                  </p>
                 </div>
               </div>
             ))}

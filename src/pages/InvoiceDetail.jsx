@@ -89,119 +89,117 @@ export default function InvoiceDetailPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="clay-shadow bg-white/60 rounded-[28px] p-6 sm:p-8">
-        <Link 
+      <div>
+        <Link
           to={createPageUrl('Invoices')}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-4 transition-colors"
+          className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-4 transition-colors text-sm"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           Back to Invoices
         </Link>
 
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-4">
-            <div className="clay-shadow-sm bg-[#FFE8F0] rounded-[20px] p-4">
-              <FileText className="w-8 h-8 text-gray-700" />
+            <div className="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center">
+              <FileText className="w-6 h-6 text-gray-600" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold text-gray-800">Invoice #{invoice.invoice_number}</h1>
-              <p className="text-gray-600 mt-1">
+              <h1 className="text-2xl font-bold text-gray-900">Invoice #{invoice.invoice_number}</h1>
+              <p className="text-sm text-gray-500 mt-1">
                 Issued: {format(new Date(invoice.invoice_date), 'MMMM d, yyyy')}
               </p>
             </div>
           </div>
 
-          <div className="text-right">
-            <span 
-              className={`clay-shadow-sm rounded-[14px] px-4 py-2 text-sm font-semibold inline-flex items-center gap-2 ${
-                isPaid ? 'bg-[#6BA583] text-white' :
-                isOverdue ? 'bg-[#E06B8F] text-white' :
-                'bg-[#FFF4D6] text-gray-700'
-              }`}
-            >
-              {isPaid ? (
-                <>
-                  <CheckCircle className="w-4 h-4" />
-                  Paid
-                </>
-              ) : isOverdue ? (
-                <>
-                  <AlertCircle className="w-4 h-4" />
-                  Overdue
-                </>
-              ) : (
-                'Open'
-              )}
-            </span>
-          </div>
+          <span
+            className={`px-3 py-1.5 text-sm font-medium rounded-lg inline-flex items-center gap-2 ${
+              isPaid ? 'bg-green-100 text-green-700' :
+              isOverdue ? 'bg-red-100 text-red-700' :
+              'bg-yellow-100 text-yellow-700'
+            }`}
+          >
+            {isPaid ? (
+              <>
+                <CheckCircle className="w-4 h-4" />
+                Paid
+              </>
+            ) : isOverdue ? (
+              <>
+                <AlertCircle className="w-4 h-4" />
+                Overdue
+              </>
+            ) : (
+              'Open'
+            )}
+          </span>
         </div>
       </div>
 
       {/* Invoice Details Grid */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Client Information */}
-        <div className="clay-shadow bg-white/60 rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Bill To</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Bill To</h2>
           <div className="space-y-2">
-            <p className="text-lg font-semibold text-gray-800">{clientName}</p>
-            {client?.email && <p className="text-gray-600">{client.email}</p>}
-            {client?.phone && <p className="text-gray-600">{client.phone}</p>}
+            <p className="font-medium text-gray-900">{clientName}</p>
+            {client?.email && <p className="text-sm text-gray-500">{client.email}</p>}
+            {client?.phone && <p className="text-sm text-gray-500">{client.phone}</p>}
             {client?.billing_address && (
-              <p className="text-gray-600 mt-3">{client.billing_address}</p>
+              <p className="text-sm text-gray-500 mt-3">{client.billing_address}</p>
             )}
           </div>
         </div>
 
         {/* Project Information */}
-        <div className="clay-shadow bg-white/60 rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Project</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Project</h2>
           {project ? (
             <div className="space-y-2">
-              <Link 
+              <Link
                 to={`${createPageUrl('ProjectDetail')}?id=${project.id}`}
-                className="text-lg font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+                className="font-medium text-blue-600 hover:text-blue-800 transition-colors"
               >
                 {project.project_name}
               </Link>
-              {project.address && <p className="text-gray-600">{project.address}</p>}
+              {project.address && <p className="text-sm text-gray-500">{project.address}</p>}
               {project.city && project.zip && (
-                <p className="text-gray-600">{project.city}, {project.zip}</p>
+                <p className="text-sm text-gray-500">{project.city}, {project.zip}</p>
               )}
             </div>
           ) : (
-            <p className="text-gray-600">No project linked</p>
+            <p className="text-sm text-gray-500">No project linked</p>
           )}
         </div>
       </div>
 
       {/* Line Items */}
-      <div className="clay-shadow bg-white/60 rounded-[24px] p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Line Items</h2>
+      <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Line Items</h2>
         {invoice.line_items && invoice.line_items.length > 0 ? (
-          <div className="clay-inset bg-white/30 rounded-[18px] overflow-hidden">
+          <div className="overflow-hidden rounded-lg border border-gray-200">
             <table className="w-full">
               <thead>
-                <tr className="bg-white/50">
-                  <th className="text-left p-4 font-semibold text-gray-700">Description</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Qty</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Unit Price</th>
-                  <th className="text-right p-4 font-semibold text-gray-700">Total</th>
+                <tr className="bg-gray-50">
+                  <th className="text-left p-3 text-sm font-medium text-gray-600">Description</th>
+                  <th className="text-right p-3 text-sm font-medium text-gray-600">Qty</th>
+                  <th className="text-right p-3 text-sm font-medium text-gray-600">Unit Price</th>
+                  <th className="text-right p-3 text-sm font-medium text-gray-600">Total</th>
                 </tr>
               </thead>
               <tbody>
                 {invoice.line_items.map((item, idx) => (
                   <tr key={idx} className="border-t border-gray-200">
-                    <td className="p-4 text-gray-700">{item.description}</td>
-                    <td className="p-4 text-right text-gray-700">{item.quantity}</td>
-                    <td className="p-4 text-right text-gray-700">${item.unit_price.toLocaleString()}</td>
-                    <td className="p-4 text-right font-semibold text-gray-800">${item.total.toLocaleString()}</td>
+                    <td className="p-3 text-sm text-gray-900">{item.description}</td>
+                    <td className="p-3 text-right text-sm text-gray-900">{item.quantity}</td>
+                    <td className="p-3 text-right text-sm text-gray-900">${item.unit_price.toLocaleString()}</td>
+                    <td className="p-3 text-right text-sm font-medium text-gray-900">${item.total.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <div className="clay-inset bg-white/30 rounded-[18px] p-6 text-center text-gray-600">
+          <div className="bg-gray-50 rounded-lg p-6 text-center text-sm text-gray-500">
             No line items specified
           </div>
         )}
@@ -209,26 +207,26 @@ export default function InvoiceDetailPage() {
 
       {/* Payment Information */}
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="clay-shadow bg-[#D4E9F7] rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Payment Details</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Payment Details</h2>
           <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <span className="text-gray-600">Invoice Total:</span>
-              <span className="text-2xl font-bold text-gray-800">${invoice.amount.toLocaleString()}</span>
+              <span className="text-sm text-gray-500">Invoice Total:</span>
+              <span className="text-xl font-bold text-gray-900">${invoice.amount.toLocaleString()}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-600">Amount Paid:</span>
-              <span className="text-xl font-semibold text-[#6BA583]">${(invoice.paid_amount || 0).toLocaleString()}</span>
+              <span className="text-sm text-gray-500">Amount Paid:</span>
+              <span className="text-lg font-semibold text-green-600">${(invoice.paid_amount || 0).toLocaleString()}</span>
             </div>
-            <div className="flex justify-between items-center pt-4 border-t border-gray-300">
-              <span className="font-semibold text-gray-700">Amount Due:</span>
-              <span className={`text-2xl font-bold ${remaining > 0 ? 'text-[#E06B8F]' : 'text-[#6BA583]'}`}>
+            <div className="flex justify-between items-center pt-4 border-t border-gray-200">
+              <span className="text-sm font-medium text-gray-700">Amount Due:</span>
+              <span className={`text-xl font-bold ${remaining > 0 ? 'text-red-600' : 'text-green-600'}`}>
                 ${remaining.toLocaleString()}
               </span>
             </div>
             {invoice.payment_method && (
               <div className="pt-4">
-                <span className="clay-shadow-sm bg-white/80 rounded-[12px] px-3 py-2 text-sm font-semibold text-gray-700">
+                <span className="bg-gray-100 rounded-md px-3 py-1.5 text-sm text-gray-700">
                   Payment Method: {invoice.payment_method}
                 </span>
               </div>
@@ -236,21 +234,21 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
 
-        <div className="clay-shadow bg-[#FFE8F0] rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Due Date</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Due Date</h2>
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <Calendar className="w-6 h-6 text-gray-600" />
+              <Calendar className="w-5 h-5 text-gray-400" />
               <div>
-                <p className="text-sm text-gray-600">Payment Due</p>
-                <p className="text-2xl font-bold text-gray-800">
+                <p className="text-sm text-gray-500">Payment Due</p>
+                <p className="text-xl font-bold text-gray-900">
                   {format(new Date(invoice.due_date), 'MMMM d, yyyy')}
                 </p>
               </div>
             </div>
             {isOverdue && (
-              <div className="clay-shadow-sm bg-white/80 rounded-[14px] p-4">
-                <p className="text-sm font-semibold text-[#E06B8F]">
+              <div className="bg-red-50 rounded-lg p-3">
+                <p className="text-sm font-medium text-red-600">
                   {differenceInDays(new Date(), new Date(invoice.due_date))} days overdue
                 </p>
               </div>
@@ -261,8 +259,8 @@ export default function InvoiceDetailPage() {
 
       {/* Record Payment Section */}
       {!isPaid && (
-        <div className="clay-shadow bg-[#D4F4DD] rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Record Payment</h2>
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Record Payment</h2>
           <div className="flex gap-4">
             <Input
               type="number"
@@ -270,12 +268,12 @@ export default function InvoiceDetailPage() {
               value={paymentAmount}
               onChange={(e) => setPaymentAmount(e.target.value)}
               placeholder="Enter payment amount"
-              className="clay-inset rounded-[16px] border-0 bg-white/50 flex-1"
+              className="flex-1"
             />
             <Button
               onClick={handleRecordPayment}
               disabled={!paymentAmount || parseFloat(paymentAmount) <= 0}
-              className="clay-button rounded-[16px] border-0 bg-[#6BA583] hover:bg-[#5A9573] text-white font-semibold px-8"
+              className="bg-green-600 hover:bg-green-700 text-white rounded-lg px-6"
             >
               Record Payment
             </Button>
@@ -285,9 +283,9 @@ export default function InvoiceDetailPage() {
 
       {/* Notes */}
       {invoice.notes && (
-        <div className="clay-shadow bg-white/60 rounded-[24px] p-6">
-          <h2 className="text-xl font-bold text-gray-800 mb-4">Notes</h2>
-          <p className="text-gray-700 clay-inset bg-white/30 rounded-[16px] p-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Notes</h2>
+          <p className="text-sm text-gray-600 bg-gray-50 rounded-lg p-4">
             {invoice.notes}
           </p>
         </div>
