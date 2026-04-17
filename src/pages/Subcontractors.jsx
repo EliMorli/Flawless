@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,12 +34,12 @@ export default function SubcontractorsPage() {
 
   const { data: subcontractors = [] } = useQuery({
     queryKey: ['subcontractors'],
-    queryFn: () => base44.entities.Subcontractor.list('-created_date'),
+    queryFn: () => db.entities.Subcontractor.list('-created_date'),
     initialData: [],
   });
 
   const createSubMutation = useMutation({
-    mutationFn: (data) => base44.entities.Subcontractor.create(data),
+    mutationFn: (data) => db.entities.Subcontractor.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subcontractors'] });
       setShowForm(false);

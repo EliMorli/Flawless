@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Plus, User, Calendar, DollarSign, CheckCircle, Clock } from "lucide-react";
+import { Plus, User, Calendar, CheckCircle, Clock } from "lucide-react";
 import { format } from "date-fns";
 import PayrollForm from "../components/forms/PayrollForm";
 
@@ -11,14 +11,14 @@ export default function PayrollPage() {
   const [filterPaid, setFilterPaid] = useState('all');
   const queryClient = useQueryClient();
 
-  const { data: payrolls = [], isLoading } = useQuery({
+  const { data: payrolls = [] } = useQuery({
     queryKey: ['payrolls'],
-    queryFn: () => base44.entities.Payroll.list('-week_end'),
+    queryFn: () => db.entities.Payroll.list('-week_end'),
     initialData: [],
   });
 
   const createPayrollMutation = useMutation({
-    mutationFn: (payrollData) => base44.entities.Payroll.create(payrollData),
+    mutationFn: (payrollData) => db.entities.Payroll.create(payrollData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['payrolls'] });
       setShowForm(false);

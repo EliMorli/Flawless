@@ -1,7 +1,7 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Building2, User, Phone, Mail, MapPin, Briefcase, FileText, DollarSign, MessageSquare } from "lucide-react";
+import { ArrowLeft, Building2, User, Phone, Mail, MapPin, Briefcase, FileText, MessageSquare } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
@@ -13,7 +13,7 @@ export default function ClientDetailPage() {
   const { data: client, isLoading } = useQuery({
     queryKey: ['client', clientId],
     queryFn: async () => {
-      const clients = await base44.entities.Client.list();
+      const clients = await db.entities.Client.list();
       return clients.find(c => c.id === clientId);
     },
     enabled: !!clientId,
@@ -22,7 +22,7 @@ export default function ClientDetailPage() {
   const { data: projects = [] } = useQuery({
     queryKey: ['projects', clientId],
     queryFn: async () => {
-      const allProjects = await base44.entities.Project.list();
+      const allProjects = await db.entities.Project.list();
       return allProjects.filter(p => p.client_id === clientId);
     },
     enabled: !!clientId,
@@ -31,7 +31,7 @@ export default function ClientDetailPage() {
   const { data: invoices = [] } = useQuery({
     queryKey: ['invoices', clientId],
     queryFn: async () => {
-      const allInvoices = await base44.entities.Invoice.list();
+      const allInvoices = await db.entities.Invoice.list();
       return allInvoices.filter(inv => inv.client_id === clientId);
     },
     enabled: !!clientId,
@@ -40,17 +40,8 @@ export default function ClientDetailPage() {
   const { data: communications = [] } = useQuery({
     queryKey: ['communications', clientId],
     queryFn: async () => {
-      const allComms = await base44.entities.Communication.list('-timestamp');
+      const allComms = await db.entities.Communication.list('-timestamp');
       return allComms.filter(c => c.client_id === clientId);
-    },
-    enabled: !!clientId,
-  });
-
-  const { data: documents = [] } = useQuery({
-    queryKey: ['documents', clientId],
-    queryFn: async () => {
-      const allDocs = await base44.entities.Document.list();
-      return allDocs.filter(d => d.client_id === clientId);
     },
     enabled: !!clientId,
   });

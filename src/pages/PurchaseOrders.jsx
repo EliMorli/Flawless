@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,18 +26,18 @@ export default function PurchaseOrdersPage() {
 
   const { data: purchaseOrders = [] } = useQuery({
     queryKey: ['purchaseOrders'],
-    queryFn: () => base44.entities.PurchaseOrder.list('-order_date'),
+    queryFn: () => db.entities.PurchaseOrder.list('-order_date'),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const createPOMutation = useMutation({
-    mutationFn: (data) => base44.entities.PurchaseOrder.create(data),
+    mutationFn: (data) => db.entities.PurchaseOrder.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['purchaseOrders'] });
       setShowForm(false);
@@ -46,7 +46,7 @@ export default function PurchaseOrdersPage() {
   });
 
   const updatePOMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.PurchaseOrder.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.PurchaseOrder.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['purchaseOrders'] });
     },
@@ -93,7 +93,7 @@ export default function PurchaseOrdersPage() {
   };
 
   const approvePO = async (po) => {
-    const user = await base44.auth.me();
+    const user = await db.auth.me();
     await updatePOMutation.mutateAsync({
       id: po.id,
       data: { ...po, status: "Sent", approved_by: user.email, approval_date: new Date().toISOString().split('T')[0] }

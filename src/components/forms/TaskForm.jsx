@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 
 export default function TaskForm({ onSubmit, onCancel, initialData }) {
   const taskData = initialData || {};
@@ -24,7 +24,7 @@ export default function TaskForm({ onSubmit, onCancel, initialData }) {
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 

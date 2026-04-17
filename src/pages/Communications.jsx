@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Plus, Phone, Mail, MessageSquare, Users, FileText, Calendar, AlertCircle, Pencil, Trash2 } from "lucide-react";
@@ -13,26 +13,26 @@ export default function CommunicationsPage() {
   const [editingComm, setEditingComm] = useState(null);
   const queryClient = useQueryClient();
 
-  const { data: communications = [], isLoading } = useQuery({
+  const { data: communications = [] } = useQuery({
     queryKey: ['communications'],
-    queryFn: () => base44.entities.Communication.list('-timestamp'),
+    queryFn: () => db.entities.Communication.list('-timestamp'),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list(),
+    queryFn: () => db.entities.Client.list(),
     initialData: [],
   });
 
   const createCommMutation = useMutation({
-    mutationFn: (commData) => base44.entities.Communication.create(commData),
+    mutationFn: (commData) => db.entities.Communication.create(commData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['communications'] });
       setShowForm(false);
@@ -40,7 +40,7 @@ export default function CommunicationsPage() {
   });
 
   const updateCommMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Communication.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Communication.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['communications'] });
       setShowForm(false);
@@ -49,7 +49,7 @@ export default function CommunicationsPage() {
   });
 
   const deleteCommMutation = useMutation({
-    mutationFn: (id) => base44.entities.Communication.delete(id),
+    mutationFn: (id) => db.entities.Communication.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['communications'] });
     },

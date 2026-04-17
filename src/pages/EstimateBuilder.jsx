@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,19 +33,19 @@ export default function EstimateBuilderPage() {
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list(),
+    queryFn: () => db.entities.Client.list(),
     initialData: [],
   });
 
   const { data: leads = [] } = useQuery({
     queryKey: ['leads'],
-    queryFn: () => base44.entities.Lead.list(),
+    queryFn: () => db.entities.Lead.list(),
     initialData: [],
   });
 
   const { data: estimate } = useQuery({
     queryKey: ['estimate', estimateId],
-    queryFn: () => estimateId ? base44.entities.Estimate.list().then(list => list.find(e => e.id === estimateId)) : null,
+    queryFn: () => estimateId ? db.entities.Estimate.list().then(list => list.find(e => e.id === estimateId)) : null,
     enabled: !!estimateId,
   });
 
@@ -58,9 +58,9 @@ export default function EstimateBuilderPage() {
   const saveEstimateMutation = useMutation({
     mutationFn: (data) => {
       if (estimateId) {
-        return base44.entities.Estimate.update(estimateId, data);
+        return db.entities.Estimate.update(estimateId, data);
       }
-      return base44.entities.Estimate.create(data);
+      return db.entities.Estimate.create(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['estimates'] });

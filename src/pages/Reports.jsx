@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +29,7 @@ import {
   FileText,
   Download
 } from "lucide-react";
-import { format, differenceInHours, differenceInMinutes, parseISO, isWithinInterval, startOfDay, endOfDay } from "date-fns";
+import { format, differenceInMinutes, parseISO, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 
 export default function ReportsPage() {
   const [dateFrom, setDateFrom] = useState(format(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd'));
@@ -38,37 +38,37 @@ export default function ReportsPage() {
 
   const { data: dispatches = [] } = useQuery({
     queryKey: ['dispatches'],
-    queryFn: () => base44.entities.Dispatch.list('-completion_time'),
+    queryFn: () => db.entities.Dispatch.list('-completion_time'),
     initialData: [],
   });
 
   const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => db.entities.Schedule.list(),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const { data: leads = [] } = useQuery({
     queryKey: ['leads'],
-    queryFn: () => base44.entities.Lead.list(),
+    queryFn: () => db.entities.Lead.list(),
     initialData: [],
   });
 
   const { data: expenses = [] } = useQuery({
     queryKey: ['expenses'],
-    queryFn: () => base44.entities.Expense.list(),
+    queryFn: () => db.entities.Expense.list(),
     initialData: [],
   });
 
   const { data: changeOrders = [] } = useQuery({
     queryKey: ['changeOrders'],
-    queryFn: () => base44.entities.ChangeOrder.list(),
+    queryFn: () => db.entities.ChangeOrder.list(),
     initialData: [],
   });
 

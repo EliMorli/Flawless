@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Plus, FileEdit, Calendar, DollarSign, CheckCircle, XCircle, Clock, Pencil, Trash2 } from "lucide-react";
+import { Plus, FileEdit, Calendar, CheckCircle, XCircle, Clock, Pencil, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import ChangeOrderForm from "../components/forms/ChangeOrderForm";
 
@@ -12,20 +12,20 @@ export default function ChangeOrdersPage() {
   const [editingCO, setEditingCO] = useState(null);
   const queryClient = useQueryClient();
 
-  const { data: changeOrders = [], isLoading } = useQuery({
+  const { data: changeOrders = [] } = useQuery({
     queryKey: ['changeOrders'],
-    queryFn: () => base44.entities.ChangeOrder.list('-created_at'),
+    queryFn: () => db.entities.ChangeOrder.list('-created_at'),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const createCOMutation = useMutation({
-    mutationFn: (coData) => base44.entities.ChangeOrder.create(coData),
+    mutationFn: (coData) => db.entities.ChangeOrder.create(coData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['changeOrders'] });
       setShowForm(false);
@@ -33,7 +33,7 @@ export default function ChangeOrdersPage() {
   });
 
   const updateCOMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.ChangeOrder.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.ChangeOrder.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['changeOrders'] });
       setShowForm(false);
@@ -42,7 +42,7 @@ export default function ChangeOrdersPage() {
   });
 
   const deleteCOMutation = useMutation({
-    mutationFn: (id) => base44.entities.ChangeOrder.delete(id),
+    mutationFn: (id) => db.entities.ChangeOrder.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['changeOrders'] });
     },

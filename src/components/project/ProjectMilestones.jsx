@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 
-export default function ProjectMilestones({ projectId, milestones = [], onUpdate }) {
+export default function ProjectMilestones({ milestones = [], onUpdate }) {
   const [showForm, setShowForm] = useState(false);
   const [newMilestone, setNewMilestone] = useState({ name: '', targetDate: '', completed: false });
 

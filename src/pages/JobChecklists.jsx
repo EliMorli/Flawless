@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Plus, CheckCircle, Circle, Trash2 } from "lucide-react";
@@ -11,24 +11,24 @@ export default function JobChecklistsPage() {
 
   const { data: checklists = [] } = useQuery({
     queryKey: ['checklists'],
-    queryFn: () => base44.entities.JobChecklist.list('-created_date'),
+    queryFn: () => db.entities.JobChecklist.list('-created_date'),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const { data: schedules = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => db.entities.Schedule.list(),
     initialData: [],
   });
 
   const createChecklistMutation = useMutation({
-    mutationFn: (data) => base44.entities.JobChecklist.create(data),
+    mutationFn: (data) => db.entities.JobChecklist.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checklists'] });
       setShowForm(false);
@@ -36,7 +36,7 @@ export default function JobChecklistsPage() {
   });
 
   const deleteChecklistMutation = useMutation({
-    mutationFn: (id) => base44.entities.JobChecklist.delete(id),
+    mutationFn: (id) => db.entities.JobChecklist.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checklists'] });
     },

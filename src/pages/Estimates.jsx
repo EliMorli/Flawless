@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Plus, FileText, CheckCircle, XCircle, Send, ArrowRight } from "lucide-react";
+import { Plus, FileText, ArrowRight } from "lucide-react";
 import { format } from "date-fns";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -13,13 +13,13 @@ export default function EstimatesPage() {
 
   const { data: estimates = [] } = useQuery({
     queryKey: ['estimates'],
-    queryFn: () => base44.entities.Estimate.list('-created_date'),
+    queryFn: () => db.entities.Estimate.list('-created_date'),
     initialData: [],
   });
 
   const { data: leads = [] } = useQuery({
     queryKey: ['leads'],
-    queryFn: () => base44.entities.Lead.list(),
+    queryFn: () => db.entities.Lead.list(),
     initialData: [],
   });
 
@@ -36,15 +36,15 @@ export default function EstimatesPage() {
         status_color: "Yellow"
       };
 
-      const project = await base44.entities.Project.create(projectData);
+      const project = await db.entities.Project.create(projectData);
       
-      await base44.entities.Estimate.update(estimate.id, {
+      await db.entities.Estimate.update(estimate.id, {
         status: "Converted",
         converted_to_project_id: project.id
       });
 
       if (lead) {
-        await base44.entities.Lead.update(lead.id, { status: "Won" });
+        await db.entities.Lead.update(lead.id, { status: "Won" });
       }
 
       return project;

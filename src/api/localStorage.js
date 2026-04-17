@@ -152,7 +152,7 @@ const createIntegrations = () => {
   return {
     Core: {
       // Mock LLM invocation
-      InvokeLLM: async ({ prompt, response_json_schema }) => {
+      InvokeLLM: async ({ prompt, response_json_schema: _response_json_schema }) => {
         console.log('Mock LLM called with:', prompt);
         return { result: 'This is a mock LLM response. Connect a real AI service for actual responses.' };
       },
@@ -215,7 +215,7 @@ const createIntegrations = () => {
   };
 };
 
-// Main client object that mimics base44 structure
+// Main client object exposing entities, auth, and integrations
 export const localStorageClient = {
   entities: {
     Lead: createEntity('leads'),

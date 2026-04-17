@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Building2, FileText, DollarSign, Calendar, CheckCircle, XCircle } from "lucide-react";
+import { Building2, FileText, CheckCircle, XCircle } from "lucide-react";
 import { format } from "date-fns";
 
 export default function CustomerPortalPage() {
@@ -10,14 +10,14 @@ export default function CustomerPortalPage() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    base44.auth.me().then(user => setCurrentUser(user)).catch(() => setCurrentUser(null));
+    db.auth.me().then(user => setCurrentUser(user)).catch(() => setCurrentUser(null));
   }, []);
 
   const { data: client } = useQuery({
     queryKey: ['myClient', currentUser?.email],
     queryFn: async () => {
       if (!currentUser?.email) return null;
-      const clients = await base44.entities.Client.list();
+      const clients = await db.entities.Client.list();
       return clients.find(c => c.email === currentUser.email);
     },
     enabled: !!currentUser,
@@ -27,7 +27,7 @@ export default function CustomerPortalPage() {
     queryKey: ['myProjects', client?.id],
     queryFn: async () => {
       if (!client?.id) return [];
-      const allProjects = await base44.entities.Project.list();
+      const allProjects = await db.entities.Project.list();
       return allProjects.filter(p => p.client_id === client.id);
     },
     enabled: !!client,
@@ -38,7 +38,7 @@ export default function CustomerPortalPage() {
     queryKey: ['myInvoices', client?.id],
     queryFn: async () => {
       if (!client?.id) return [];
-      const allInvoices = await base44.entities.Invoice.list();
+      const allInvoices = await db.entities.Invoice.list();
       return allInvoices.filter(inv => inv.client_id === client.id);
     },
     enabled: !!client,
@@ -49,7 +49,7 @@ export default function CustomerPortalPage() {
     queryKey: ['myChangeOrders', projects],
     queryFn: async () => {
       if (projects.length === 0) return [];
-      const allChangeOrders = await base44.entities.ChangeOrder.list();
+      const allChangeOrders = await db.entities.ChangeOrder.list();
       const projectIds = projects.map(p => p.id);
       return allChangeOrders.filter(co => projectIds.includes(co.project_id) && co.status === 'Pending');
     },
@@ -59,7 +59,7 @@ export default function CustomerPortalPage() {
 
   const approveChangeOrderMutation = useMutation({
     mutationFn: ({ id, approved }) => {
-      return base44.entities.ChangeOrder.update(id, {
+      return db.entities.ChangeOrder.update(id, {
         client_approved: approved,
         approval_date: new Date().toISOString().split('T')[0],
         status: approved ? 'Approved' : 'Rejected'

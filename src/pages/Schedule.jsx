@@ -1,19 +1,17 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { 
-  Calendar as CalendarIcon, 
-  Plus, 
-  ChevronLeft, 
+import {
+  Plus,
+  ChevronLeft,
   ChevronRight,
   MapPin,
   User,
-  Clock,
   List,
   Grid
 } from "lucide-react";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, subWeeks, isSameDay, parseISO, startOfDay, endOfDay } from "date-fns";
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, subWeeks, isSameDay, parseISO, startOfDay } from "date-fns";
 import ScheduleForm from "../components/forms/ScheduleForm";
 
 export default function SchedulePage() {
@@ -29,30 +27,18 @@ export default function SchedulePage() {
 
   const { data: dispatches = [] } = useQuery({
     queryKey: ['dispatches'],
-    queryFn: () => base44.entities.Dispatch.list(),
+    queryFn: () => db.entities.Dispatch.list(),
     initialData: [],
   });
 
-  const { data: scheduleEvents = [], isLoading } = useQuery({
+  const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list('-start_datetime'),
-    initialData: [],
-  });
-
-  const { data: projects = [] } = useQuery({
-    queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
-    initialData: [],
-  });
-
-  const { data: clients = [] } = useQuery({
-    queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list(),
+    queryFn: () => db.entities.Schedule.list('-start_datetime'),
     initialData: [],
   });
 
   const createEventMutation = useMutation({
-    mutationFn: (eventData) => base44.entities.Schedule.create(eventData),
+    mutationFn: (eventData) => db.entities.Schedule.create(eventData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       setShowForm(false);
@@ -60,7 +46,7 @@ export default function SchedulePage() {
   });
 
   const updateEventMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Schedule.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Schedule.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       setShowForm(false);
@@ -68,22 +54,9 @@ export default function SchedulePage() {
     },
   });
 
-  const deleteEventMutation = useMutation({
-    mutationFn: (id) => base44.entities.Schedule.delete(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['schedule'] });
-    },
-  });
-
   const handleEdit = (event) => {
     setEditingEvent(event);
     setShowForm(true);
-  };
-
-  const handleDelete = async (eventId) => {
-    if (window.confirm('Are you sure you want to delete this event?')) {
-      await deleteEventMutation.mutateAsync(eventId);
-    }
   };
 
   const handleSubmit = (data) => {
@@ -97,16 +70,6 @@ export default function SchedulePage() {
   const handleCancel = () => {
     setShowForm(false);
     setEditingEvent(null);
-  };
-
-  const getProjectName = (projectId) => {
-    const project = projects.find(p => p.id === projectId);
-    return project?.project_name;
-  };
-
-  const getClientName = (clientId) => {
-    const client = clients.find(c => c.id === clientId);
-    return client?.client_type === 'Company' ? client.company_name : client?.contact_name;
   };
 
   const getEventColor = (eventType) => {

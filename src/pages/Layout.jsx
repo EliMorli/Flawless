@@ -60,7 +60,7 @@ export default function Layout({ children }) {
         <div className="flex items-center justify-between p-4">
           <Link to={createPageUrl("Dashboard")} className="cursor-pointer">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/690268157e32285007e61fbe/2e57a3c13_Screenshot2026-01-12at33656PM.png"
+              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/db-prod/public/690268157e32285007e61fbe/2e57a3c13_Screenshot2026-01-12at33656PM.png"
               alt="Flawless Remodeling Inc."
               className="h-10 w-auto object-contain"
             />
@@ -93,7 +93,7 @@ export default function Layout({ children }) {
           <div className="p-6 border-b border-gray-100 hidden lg:block">
             <Link to={createPageUrl("Dashboard")} className="cursor-pointer">
               <img
-                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/690268157e32285007e61fbe/2e57a3c13_Screenshot2026-01-12at33656PM.png"
+                src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/db-prod/public/690268157e32285007e61fbe/2e57a3c13_Screenshot2026-01-12at33656PM.png"
                 alt="Flawless Remodeling Inc. Logo"
                 className="h-16 w-auto object-contain mx-auto"
               />

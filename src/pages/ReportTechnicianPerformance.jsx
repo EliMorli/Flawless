@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,19 +38,19 @@ export default function ReportTechnicianPerformance() {
 
   const { data: dispatches = [] } = useQuery({
     queryKey: ['dispatches'],
-    queryFn: () => base44.entities.Dispatch.list('-completion_time'),
+    queryFn: () => db.entities.Dispatch.list('-completion_time'),
     initialData: [],
   });
 
   const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => db.entities.Schedule.list(),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 

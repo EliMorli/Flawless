@@ -1,41 +1,41 @@
-import { base44 } from './base44Client';
+import { db } from "./client";
 
 
-export const Lead = base44.entities.Lead;
+export const Lead = db.entities.Lead;
 
-export const Client = base44.entities.Client;
+export const Client = db.entities.Client;
 
-export const Project = base44.entities.Project;
+export const Project = db.entities.Project;
 
-export const Invoice = base44.entities.Invoice;
+export const Invoice = db.entities.Invoice;
 
-export const Expense = base44.entities.Expense;
+export const Expense = db.entities.Expense;
 
-export const ChangeOrder = base44.entities.ChangeOrder;
+export const ChangeOrder = db.entities.ChangeOrder;
 
-export const Communication = base44.entities.Communication;
+export const Communication = db.entities.Communication;
 
-export const Payroll = base44.entities.Payroll;
+export const Payroll = db.entities.Payroll;
 
-export const Task = base44.entities.Task;
+export const Task = db.entities.Task;
 
-export const Settings = base44.entities.Settings;
+export const Settings = db.entities.Settings;
 
-export const Schedule = base44.entities.Schedule;
+export const Schedule = db.entities.Schedule;
 
-export const Dispatch = base44.entities.Dispatch;
+export const Dispatch = db.entities.Dispatch;
 
-export const Document = base44.entities.Document;
+export const Document = db.entities.Document;
 
-export const JobChecklist = base44.entities.JobChecklist;
+export const JobChecklist = db.entities.JobChecklist;
 
-export const Estimate = base44.entities.Estimate;
+export const Estimate = db.entities.Estimate;
 
-export const PurchaseOrder = base44.entities.PurchaseOrder;
+export const PurchaseOrder = db.entities.PurchaseOrder;
 
-export const Subcontractor = base44.entities.Subcontractor;
+export const Subcontractor = db.entities.Subcontractor;
 
 
 
 // auth sdk:
-export const User = base44.auth;
+export const User = db.auth;

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 
 export default function ProjectForm({ onSubmit, onCancel, initialData }) {
   const projectData = initialData || {};
@@ -24,7 +24,7 @@ export default function ProjectForm({ onSubmit, onCancel, initialData }) {
 
   const { data: clients = [] } = useQuery({
     queryKey: ['clients'],
-    queryFn: () => base44.entities.Client.list(),
+    queryFn: () => db.entities.Client.list(),
     initialData: [],
   });
 

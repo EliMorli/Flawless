@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Phone, Mail, Calendar, TrendingUp, Pencil, Trash2, CheckCircle, Search, UserPlus } from "lucide-react";
+import { Plus, Phone, Mail, Calendar, TrendingUp, Pencil, Trash2, Search, UserPlus } from "lucide-react";
 import LeadForm from "../components/forms/LeadForm";
 import { format, isPast, parseISO } from "date-fns";
 
@@ -12,17 +12,17 @@ export default function LeadsPage() {
   const [editingLead, setEditingLead] = useState(null);
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [convertingLead, setConvertingLead] = useState(null);
+  const [, setConvertingLead] = useState(null);
   const queryClient = useQueryClient();
 
-  const { data: leads = [], isLoading } = useQuery({
+  const { data: leads = [] } = useQuery({
     queryKey: ['leads'],
-    queryFn: () => base44.entities.Lead.list('-date_created'),
+    queryFn: () => db.entities.Lead.list('-date_created'),
     initialData: [],
   });
 
   const createLeadMutation = useMutation({
-    mutationFn: (leadData) => base44.entities.Lead.create(leadData),
+    mutationFn: (leadData) => db.entities.Lead.create(leadData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       setShowForm(false);
@@ -30,7 +30,7 @@ export default function LeadsPage() {
   });
 
   const updateLeadMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Lead.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Lead.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       setShowForm(false);
@@ -39,7 +39,7 @@ export default function LeadsPage() {
   });
 
   const deleteLeadMutation = useMutation({
-    mutationFn: (id) => base44.entities.Lead.delete(id),
+    mutationFn: (id) => db.entities.Lead.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
     },
@@ -55,10 +55,10 @@ export default function LeadsPage() {
         email: lead.contact_email || '',
         notes: lead.notes || '',
       };
-      const client = await base44.entities.Client.create(clientData);
+      const client = await db.entities.Client.create(clientData);
       
       // Update lead status
-      await base44.entities.Lead.update(lead.id, { status: 'Won' });
+      await db.entities.Lead.update(lead.id, { status: 'Won' });
       
       return client;
     },

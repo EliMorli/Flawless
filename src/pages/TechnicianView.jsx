@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 import { 
   Navigation, 
   CheckCircle, 
@@ -34,7 +33,7 @@ export default function TechnicianViewPage() {
   const [currentUser, setCurrentUser] = React.useState(null);
 
   React.useEffect(() => {
-    base44.auth.me().then(user => setCurrentUser(user)).catch(() => setCurrentUser(null));
+    db.auth.me().then(user => setCurrentUser(user)).catch(() => setCurrentUser(null));
   }, []);
 
   const technicianEmail = currentUser?.email || null;
@@ -43,7 +42,7 @@ export default function TechnicianViewPage() {
     queryKey: ['myDispatches', technicianEmail],
     queryFn: async () => {
       if (!technicianEmail) return [];
-      const allDispatches = await base44.entities.Dispatch.list('-assigned_time');
+      const allDispatches = await db.entities.Dispatch.list('-assigned_time');
       const filtered = allDispatches.filter(d => 
         d.technician_email === technicianEmail && 
         ['Assigned', 'Acknowledged', 'On Route', 'On Site'].includes(d.dispatch_status)
@@ -58,28 +57,28 @@ export default function TechnicianViewPage() {
 
   const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => db.entities.Schedule.list(),
     initialData: [],
     staleTime: 60000,
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
     staleTime: 60000,
   });
 
   const { data: checklists = [] } = useQuery({
     queryKey: ['checklists'],
-    queryFn: () => base44.entities.JobChecklist.list(),
+    queryFn: () => db.entities.JobChecklist.list(),
     initialData: [],
     staleTime: 60000,
   });
 
   const updateDispatchMutation = useMutation({
     mutationFn: async ({ id, data }) => {
-      return await base44.entities.Dispatch.update(id, data);
+      return await db.entities.Dispatch.update(id, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['myDispatches'] });
@@ -93,7 +92,7 @@ export default function TechnicianViewPage() {
 
   const updateChecklistMutation = useMutation({
     mutationFn: async ({ id, data }) => {
-      return await base44.entities.JobChecklist.update(id, data);
+      return await db.entities.JobChecklist.update(id, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['checklists'] });
@@ -102,7 +101,7 @@ export default function TechnicianViewPage() {
 
   const createPayrollMutation = useMutation({
     mutationFn: async (data) => {
-      return await base44.entities.Payroll.create(data);
+      return await db.entities.Payroll.create(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['payrolls'] });
@@ -212,7 +211,7 @@ export default function TechnicianViewPage() {
     
     setUploadingPhoto(true);
     try {
-      const result = await base44.integrations.Core.UploadFile({ file });
+      const result = await db.integrations.Core.UploadFile({ file });
       if (result.file_url) {
         setPhotos(prev => ({
           ...prev,

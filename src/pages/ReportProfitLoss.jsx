@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Download, TrendingUp, TrendingDown } from "lucide-react";
 import { format, parseISO, isWithinInterval, startOfMonth, endOfMonth } from "date-fns";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 export default function ReportProfitLoss() {
   const [dateFrom, setDateFrom] = useState(format(startOfMonth(new Date()), 'yyyy-MM-dd'));
@@ -13,19 +13,19 @@ export default function ReportProfitLoss() {
 
   const { data: invoices = [] } = useQuery({
     queryKey: ['invoices'],
-    queryFn: () => base44.entities.Invoice.list(),
+    queryFn: () => db.entities.Invoice.list(),
     initialData: [],
   });
 
   const { data: expenses = [] } = useQuery({
     queryKey: ['expenses'],
-    queryFn: () => base44.entities.Expense.list(),
+    queryFn: () => db.entities.Expense.list(),
     initialData: [],
   });
 
   const { data: payrolls = [] } = useQuery({
     queryKey: ['payrolls'],
-    queryFn: () => base44.entities.Payroll.list(),
+    queryFn: () => db.entities.Payroll.list(),
     initialData: [],
   });
 

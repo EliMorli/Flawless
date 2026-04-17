@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Plus, MapPin, Calendar, DollarSign, TrendingUp, Pencil, Trash2, FileText, Receipt, MessageSquare } from "lucide-react";
+import { Plus, MapPin, Calendar, Pencil, Trash2, FileText, Receipt } from "lucide-react";
 import { format } from "date-fns";
 import ProjectForm from "../components/forms/ProjectForm";
 import { Link } from "react-router-dom";
@@ -14,14 +14,14 @@ export default function ProjectsPage() {
   const [editingProject, setEditingProject] = useState(null);
   const queryClient = useQueryClient();
 
-  const { data: projects = [], isLoading } = useQuery({
+  const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list('-created_at'),
+    queryFn: () => db.entities.Project.list('-created_at'),
     initialData: [],
   });
 
   const createProjectMutation = useMutation({
-    mutationFn: (projectData) => base44.entities.Project.create(projectData),
+    mutationFn: (projectData) => db.entities.Project.create(projectData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       setShowForm(false);
@@ -29,7 +29,7 @@ export default function ProjectsPage() {
   });
 
   const updateProjectMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Project.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Project.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
       setShowForm(false);
@@ -38,7 +38,7 @@ export default function ProjectsPage() {
   });
 
   const deleteProjectMutation = useMutation({
-    mutationFn: (id) => base44.entities.Project.delete(id),
+    mutationFn: (id) => db.entities.Project.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projects'] });
     },

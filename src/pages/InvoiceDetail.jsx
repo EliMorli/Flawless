@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, FileText, Calendar, DollarSign, CheckCircle, AlertCircle, Pencil } from "lucide-react";
+import { ArrowLeft, FileText, Calendar, CheckCircle, AlertCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { format, differenceInDays } from "date-fns";
@@ -11,14 +11,14 @@ import { format, differenceInDays } from "date-fns";
 export default function InvoiceDetailPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const invoiceId = urlParams.get('id');
-  const [isEditing, setIsEditing] = useState(false);
+  const [, setIsEditing] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
   const queryClient = useQueryClient();
 
   const { data: invoice, isLoading } = useQuery({
     queryKey: ['invoice', invoiceId],
     queryFn: async () => {
-      const invoices = await base44.entities.Invoice.list();
+      const invoices = await db.entities.Invoice.list();
       return invoices.find(inv => inv.id === invoiceId);
     },
     enabled: !!invoiceId,
@@ -28,7 +28,7 @@ export default function InvoiceDetailPage() {
     queryKey: ['project', invoice?.project_id],
     queryFn: async () => {
       if (!invoice?.project_id) return null;
-      const projects = await base44.entities.Project.list();
+      const projects = await db.entities.Project.list();
       return projects.find(p => p.id === invoice.project_id);
     },
     enabled: !!invoice?.project_id,
@@ -38,14 +38,14 @@ export default function InvoiceDetailPage() {
     queryKey: ['client', invoice?.client_id],
     queryFn: async () => {
       if (!invoice?.client_id) return null;
-      const clients = await base44.entities.Client.list();
+      const clients = await db.entities.Client.list();
       return clients.find(c => c.id === invoice.client_id);
     },
     enabled: !!invoice?.client_id,
   });
 
   const updateInvoiceMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Invoice.update(id, data),
+    mutationFn: ({ id, data }) => db.entities.Invoice.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoice', invoiceId] });
       queryClient.invalidateQueries({ queryKey: ['invoices'] });

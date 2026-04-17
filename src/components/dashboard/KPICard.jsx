@@ -1,7 +1,7 @@
 import React from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 
-export default function KPICard({ title, value, trend, icon: Icon, color, subtitle }) {
+export default function KPICard({ title, value, trend, icon: Icon, subtitle }) {
   const isPositive = trend && trend > 0;
 
   return (

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { db } from "@/api/client";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { 
   Truck, 
@@ -19,31 +19,23 @@ import { createPageUrl } from "@/utils";
 
 export default function DispatchingPage() {
   const [filterStatus, setFilterStatus] = useState('active');
-  const queryClient = useQueryClient();
 
   const { data: dispatches = [] } = useQuery({
     queryKey: ['dispatches'],
-    queryFn: () => base44.entities.Dispatch.list('-assigned_time'),
+    queryFn: () => db.entities.Dispatch.list('-assigned_time'),
     initialData: [],
   });
 
   const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => db.entities.Schedule.list(),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
-  });
-
-  const updateDispatchMutation = useMutation({
-    mutationFn: ({ id, data }) => base44.entities.Dispatch.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['dispatches'] });
-    },
   });
 
   const getScheduleEvent = (scheduleId) => {

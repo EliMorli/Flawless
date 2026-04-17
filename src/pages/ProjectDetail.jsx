@@ -1,21 +1,19 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  ArrowLeft, 
-  MapPin, 
-  Calendar, 
-  DollarSign, 
+import {
+  ArrowLeft,
+  MapPin,
+  DollarSign,
   FileText,
   Receipt,
   FileEdit,
   MessageSquare,
   Paperclip,
   Plus,
-  TrendingUp,
   AlertCircle,
   Upload,
   Download,
@@ -50,7 +48,7 @@ export default function ProjectDetail() {
   const { data: project, isLoading: loadingProject } = useQuery({
     queryKey: ['project', projectId],
     queryFn: async () => {
-      const projects = await base44.entities.Project.list();
+      const projects = await db.entities.Project.list();
       return projects.find(p => p.id === projectId);
     },
     enabled: !!projectId,
@@ -59,7 +57,7 @@ export default function ProjectDetail() {
   const { data: client } = useQuery({
     queryKey: ['client', project?.client_id],
     queryFn: async () => {
-      const clients = await base44.entities.Client.list();
+      const clients = await db.entities.Client.list();
       return clients.find(c => c.id === project.client_id);
     },
     enabled: !!project?.client_id,
@@ -68,7 +66,7 @@ export default function ProjectDetail() {
   const { data: invoices = [] } = useQuery({
     queryKey: ['projectInvoices', projectId],
     queryFn: async () => {
-      const allInvoices = await base44.entities.Invoice.list();
+      const allInvoices = await db.entities.Invoice.list();
       return allInvoices.filter(inv => inv.project_id === projectId);
     },
     enabled: !!projectId,
@@ -77,7 +75,7 @@ export default function ProjectDetail() {
   const { data: expenses = [] } = useQuery({
     queryKey: ['projectExpenses', projectId],
     queryFn: async () => {
-      const allExpenses = await base44.entities.Expense.list();
+      const allExpenses = await db.entities.Expense.list();
       return allExpenses.filter(exp => exp.project_id === projectId);
     },
     enabled: !!projectId,
@@ -86,7 +84,7 @@ export default function ProjectDetail() {
   const { data: changeOrders = [] } = useQuery({
     queryKey: ['projectChangeOrders', projectId],
     queryFn: async () => {
-      const allCOs = await base44.entities.ChangeOrder.list();
+      const allCOs = await db.entities.ChangeOrder.list();
       return allCOs.filter(co => co.project_id === projectId);
     },
     enabled: !!projectId,
@@ -95,7 +93,7 @@ export default function ProjectDetail() {
   const { data: communications = [] } = useQuery({
     queryKey: ['projectCommunications', projectId],
     queryFn: async () => {
-      const allComms = await base44.entities.Communication.list();
+      const allComms = await db.entities.Communication.list();
       return allComms.filter(comm => comm.project_id === projectId);
     },
     enabled: !!projectId,
@@ -104,14 +102,14 @@ export default function ProjectDetail() {
   const { data: documents = [] } = useQuery({
     queryKey: ['projectDocuments', projectId],
     queryFn: async () => {
-      const allDocs = await base44.entities.Document.list('-created_date');
+      const allDocs = await db.entities.Document.list('-created_date');
       return allDocs.filter(doc => doc.project_id === projectId);
     },
     enabled: !!projectId,
   });
 
   const createInvoiceMutation = useMutation({
-    mutationFn: (data) => base44.entities.Invoice.create(data),
+    mutationFn: (data) => db.entities.Invoice.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projectInvoices'] });
       setShowInvoiceForm(false);
@@ -119,7 +117,7 @@ export default function ProjectDetail() {
   });
 
   const createExpenseMutation = useMutation({
-    mutationFn: (data) => base44.entities.Expense.create(data),
+    mutationFn: (data) => db.entities.Expense.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projectExpenses'] });
       setShowExpenseForm(false);
@@ -127,7 +125,7 @@ export default function ProjectDetail() {
   });
 
   const createCOMutation = useMutation({
-    mutationFn: (data) => base44.entities.ChangeOrder.create(data),
+    mutationFn: (data) => db.entities.ChangeOrder.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projectChangeOrders'] });
       setShowCOForm(false);
@@ -135,7 +133,7 @@ export default function ProjectDetail() {
   });
 
   const createCommMutation = useMutation({
-    mutationFn: (data) => base44.entities.Communication.create(data),
+    mutationFn: (data) => db.entities.Communication.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projectCommunications'] });
       setShowCommForm(false);
@@ -143,14 +141,14 @@ export default function ProjectDetail() {
   });
 
   const deleteDocumentMutation = useMutation({
-    mutationFn: (id) => base44.entities.Document.delete(id),
+    mutationFn: (id) => db.entities.Document.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['projectDocuments'] });
     },
   });
 
   const updateProjectMutation = useMutation({
-    mutationFn: (data) => base44.entities.Project.update(projectId, data),
+    mutationFn: (data) => db.entities.Project.update(projectId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['project'] });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
@@ -163,9 +161,9 @@ export default function ProjectDetail() {
 
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await db.integrations.Core.UploadFile({ file });
       
-      await base44.entities.Document.create({
+      await db.entities.Document.create({
         project_id: projectId,
         client_id: project.client_id,
         file_name: file.name,

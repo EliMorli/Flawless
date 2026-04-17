@@ -21,4 +21,17 @@ export default defineConfig({
       },
     },
   },
-}) 
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'query': ['@tanstack/react-query'],
+          'charts': ['recharts'],
+          'motion': ['framer-motion'],
+          'date-utils': ['date-fns'],
+        },
+      },
+    },
+  },
+})

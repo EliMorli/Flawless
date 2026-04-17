@@ -1,11 +1,10 @@
 import React from "react";
 import { TrendingUp, TrendingDown, AlertCircle } from "lucide-react";
 
-export default function BudgetTracking({ 
-  budget, 
-  actual, 
-  label, 
-  category = "general" 
+export default function BudgetTracking({
+  budget,
+  actual,
+  label,
 }) {
   const variance = budget > 0 ? actual - budget : 0;
   const variancePercent = budget > 0 ? ((variance / budget) * 100).toFixed(1) : 0;

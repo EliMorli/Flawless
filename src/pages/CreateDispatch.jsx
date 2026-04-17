@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -16,30 +16,30 @@ export default function CreateDispatchPage() {
 
   const { data: scheduleEvents = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list('-start_datetime'),
+    queryFn: () => db.entities.Schedule.list('-start_datetime'),
     initialData: [],
   });
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
-    queryFn: () => base44.entities.Project.list(),
+    queryFn: () => db.entities.Project.list(),
     initialData: [],
   });
 
   const { data: users = [] } = useQuery({
     queryKey: ['users'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: () => db.entities.User.list(),
     initialData: [],
   });
 
   const { data: dispatches = [] } = useQuery({
     queryKey: ['dispatches'],
-    queryFn: () => base44.entities.Dispatch.list(),
+    queryFn: () => db.entities.Dispatch.list(),
     initialData: [],
   });
 
   const createDispatchMutation = useMutation({
-    mutationFn: (data) => base44.entities.Dispatch.create(data),
+    mutationFn: (data) => db.entities.Dispatch.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dispatches'] });
       navigate(createPageUrl('Dispatching'));

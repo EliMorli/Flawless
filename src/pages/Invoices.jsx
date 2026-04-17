@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Plus, FileText, Calendar, AlertCircle, CheckCircle } from "lucide-react";
@@ -13,14 +13,14 @@ export default function InvoicesPage() {
   const [showForm, setShowForm] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: invoices = [], isLoading } = useQuery({
+  const { data: invoices = [] } = useQuery({
     queryKey: ['invoices'],
-    queryFn: () => base44.entities.Invoice.list('-invoice_date'),
+    queryFn: () => db.entities.Invoice.list('-invoice_date'),
     initialData: [],
   });
 
   const createInvoiceMutation = useMutation({
-    mutationFn: (invoiceData) => base44.entities.Invoice.create(invoiceData),
+    mutationFn: (invoiceData) => db.entities.Invoice.create(invoiceData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] });
       setShowForm(false);

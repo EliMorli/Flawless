@@ -1,6 +1,5 @@
 import React from "react";
 import { CheckCircle, Clock, Bell, Zap, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export default function AutomationRule({ rule, onToggle, onDelete }) {
   const triggerIcons = {

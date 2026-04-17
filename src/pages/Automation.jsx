@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { db } from "@/api/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,17 +23,17 @@ export default function AutomationPage() {
   const queryClient = useQueryClient();
 
   // Fetch automation settings from Settings entity
-  const { data: automationSettings = [], isLoading } = useQuery({
+  const { data: automationSettings = [] } = useQuery({
     queryKey: ['automationSettings'],
     queryFn: async () => {
-      const settings = await base44.entities.Settings.list();
+      const settings = await db.entities.Settings.list();
       return settings.filter(s => s.category === 'automation');
     },
     initialData: [],
   });
 
   const createRuleMutation = useMutation({
-    mutationFn: (ruleData) => base44.entities.Settings.create({
+    mutationFn: (ruleData) => db.entities.Settings.create({
       category: 'automation',
       key: `rule_${Date.now()}`,
       value: JSON.stringify(ruleData),
@@ -51,7 +51,7 @@ export default function AutomationPage() {
     mutationFn: async (ruleId) => {
       const rule = automationSettings.find(s => s.id === ruleId);
       const ruleData = JSON.parse(rule.value);
-      return base44.entities.Settings.update(ruleId, {
+      return db.entities.Settings.update(ruleId, {
         value: JSON.stringify({ ...ruleData, enabled: !ruleData.enabled }),
       });
     },
@@ -61,7 +61,7 @@ export default function AutomationPage() {
   });
 
   const deleteRuleMutation = useMutation({
-    mutationFn: (ruleId) => base44.entities.Settings.delete(ruleId),
+    mutationFn: (ruleId) => db.entities.Settings.delete(ruleId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['automationSettings'] });
     },
